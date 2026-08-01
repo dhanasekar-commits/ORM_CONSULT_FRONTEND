@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+/* Primary palette rebuilt around the brand color #008000 (was blue). Every
+   existing bg-primary, text-primary, and gradient-btn class across the app
+   picks this up automatically -- no component-level color edits needed. */
+@theme {
+  --color-primary-50: #eafaf0;
+  --color-primary-100: #ccf2d8;
+  --color-primary-200: #99e5b1;
+  --color-primary-300: #5fd287;
+  --color-primary-400: #2fb968;
+  --color-primary-500: #009e4e;
+  --color-primary-600: #008000;
+  --color-primary-700: #006b00;
+  --color-primary-800: #005400;
+  --color-primary-900: #003f00;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-white text-gray-900 transition-colors duration-200;
+}
+
+.glass-panel {
+  @apply bg-white/70 backdrop-blur-md border border-white/20 shadow-lg;
+}
+
+.gradient-btn {
+  @apply bg-gradient-to-r from-primary-500 to-primary-700 text-white font-medium shadow-md hover:shadow-lg transition-all duration-200;
+}
+
+/* New premium utilities used across the redesign */
+
+.gradient-text {
+  @apply bg-gradient-to-r from-primary-600 via-primary-500 to-emerald-400 bg-clip-text text-transparent;
+}
+
+.glass-card {
+  @apply bg-white/60 backdrop-blur-xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.06)];
+}
+
+.glass-dark {
+  @apply bg-gray-900/60 backdrop-blur-xl border border-white/10;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-14px); }
+}
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+.animate-float-slow {
+  animation: float 9s ease-in-out infinite;
+}
+.animate-float-delayed {
+  animation: float 7s ease-in-out infinite 1.5s;
+}
+
+@keyframes blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -40px) scale(1.1); }
+  66% { transform: translate(-20px, 20px) scale(0.95); }
+}
+.animate-blob {
+  animation: blob 14s infinite ease-in-out;
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(0,128,0,0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0,128,0,0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
