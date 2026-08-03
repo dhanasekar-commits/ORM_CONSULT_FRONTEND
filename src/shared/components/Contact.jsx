@@ -10,8 +10,7 @@ const SOCIALS = [
 ];
 
 const HOURS = [
-  ["Monday – Friday", "9:00 AM – 6:00 PM"],
-  ["Saturday", "10:00 AM – 2:00 PM"],
+  ["Monday – Saturday", "9:00 AM – 7:00 PM"],
   ["Sunday", "Closed"],
 ];
 
