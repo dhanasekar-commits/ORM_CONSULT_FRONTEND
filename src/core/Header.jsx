@@ -4,10 +4,10 @@ import { motion } from "framer-motion";
 import MegaMenu from "../shared/components/MegaMenu.jsx";
 
 const NAV_LINKS = [
-  { label: "About", href: "#about" },
-  { label: "Pricing", href: "#pricing" },
-  { label: "FAQ", href: "#faq" },
-  { label: "Contact", href: "#contact" },
+  { label: "About", href: "/#about" },
+  { label: "Pricing", href: "/#pricing" },
+  { label: "FAQ", href: "/#faq" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 function Header() {
@@ -33,7 +33,7 @@ function Header() {
       }`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <a href="#top" className="flex items-center">
+        <a href="/#top" className="flex items-center">
           <img src="/icons/orm_logo.png"
              alt="logo"
              className="w-13 h-13"></img>

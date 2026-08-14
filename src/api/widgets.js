@@ -23,6 +23,18 @@ export const widgetsApi = {
   connectMapsSource: (id, mapsInput) =>
     apiClient.post(`/api/widgets/${id}/connect-source`, { maps_input: mapsInput }).then((r) => r.data),
 
+  // Connects a widget to an already-synced Google Business Profile location
+  // (locationId = the local db id from googleBusinessApi.getLocations()).
+  // No Places API call, no 5-review cap.
+  connectBusinessLocation: (id, locationId) =>
+    apiClient
+      .post(`/api/widgets/${id}/connect-business-location`, { location_id: locationId })
+      .then((r) => r.data),
+
+  // Detaches whatever business is connected (Places or Business Profile)
+  // and clears cached reviews. Does not revoke the Google OAuth connection.
+  disconnectSource: (id) => apiClient.delete(`/api/widgets/${id}/connect-source`),
+
   refreshReviews: (id) =>
     apiClient.post(`/api/widgets/${id}/refresh-reviews`).then((r) => r.data),
 

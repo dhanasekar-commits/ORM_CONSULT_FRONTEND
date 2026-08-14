@@ -1,9 +1,12 @@
 import { NavLink } from "react-router-dom";
-import { Star, MapPin, QrCode, Link2, Settings, ClipboardList } from "lucide-react";
+import { Star, MapPin, QrCode, Link2, Settings, ClipboardList, Clock, Phone, FileEdit, Shield, Calculator } from "lucide-react";
 
 // Google Maps / QR Code are additional entries under the same Widgets
 // section rather than their own top-level items -- they all reuse the same
-// Widget model/table as Google Reviews (see WidgetsPage.jsx).
+// Widget model/table as Google Reviews (see WidgetsPage.jsx). Business Hours,
+// Click to Call, and Contact Form are standalone modules (own tables, own
+// routers) like Social Media Icons, but still live under the same
+// "Widgets" nav section.
 const NAV_SECTIONS = [
   {
     title: "Widgets",
@@ -11,6 +14,13 @@ const NAV_SECTIONS = [
       { label: "Google Reviews", to: "/dashboard/widgets/google-reviews", icon: Star },
       { label: "Google Maps", to: "/dashboard/widgets/google-maps", icon: MapPin },
       { label: "QR Code", to: "/dashboard/widgets/qr-code", icon: QrCode },
+      { label: "Social Media Icons", to: "/dashboard/widgets/social-icons", icon: Link2 },
+      { label: "Business Hours", to: "/dashboard/widgets/business-hours", icon: Clock },
+      { label: "Click to Call", to: "/dashboard/widgets/click-to-call", icon: Phone },
+      { label: "Contact Form", to: "/dashboard/widgets/contact-form", icon: FileEdit },
+      { label: "Form Builder", to: "/dashboard/widgets/form-builder", icon: FileEdit },
+      { label: "Cookie Consent", to: "/dashboard/widgets/cookie-consent", icon: Shield },
+      { label: "Calculator", to: "/dashboard/widgets/calculator", icon: Calculator },
     ],
   },
   {

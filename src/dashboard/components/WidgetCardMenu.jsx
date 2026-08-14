@@ -1,15 +1,22 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MoreVertical, Code2, Pencil, Eye, EyeOff, Copy, Trash2, X } from "lucide-react";
 import EmbedCodeBox from "../editor/EmbedCodeBox.jsx";
 
-function WidgetCardMenu({ widget, onRename, onToggleVisibility, onDelete, onDuplicate }) {
+function WidgetCardMenu({ widget, onRename, onToggleVisibility, onDelete, onDuplicate, menuId, triggerEmbedDirectly, onEmbedClosed }) {
   const [open, setOpen] = useState(false);
   const [showEmbed, setShowEmbed] = useState(false);
   const [showRename, setShowRename] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [renameValue, setRenameValue] = useState(widget.name);
   const [busy, setBusy] = useState(false);
+
+  // Sync external embed trigger
+  useEffect(() => {
+    if (triggerEmbedDirectly) {
+      setShowEmbed(true);
+    }
+  }, [triggerEmbedDirectly]);
 
   const isHidden = widget.status === "deactivated";
 
@@ -61,6 +68,7 @@ function WidgetCardMenu({ widget, onRename, onToggleVisibility, onDelete, onDupl
   return (
     <div className="relative">
       <button
+        id={menuId}
         onClick={() => setOpen((o) => !o)}
         className="rounded-lg border border-gray-200 p-2.5 text-gray-500 transition-colors hover:border-gray-300 hover:bg-gray-50"
         aria-label="Widget actions"
@@ -130,7 +138,10 @@ function WidgetCardMenu({ widget, onRename, onToggleVisibility, onDelete, onDupl
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4"
-            onClick={() => setShowEmbed(false)}
+            onClick={() => {
+              setShowEmbed(false);
+              if (onEmbedClosed) onEmbedClosed();
+            }}
           >
             <motion.div
               initial={{ opacity: 0, y: 16 }}
@@ -141,12 +152,18 @@ function WidgetCardMenu({ widget, onRename, onToggleVisibility, onDelete, onDupl
             >
               <div className="mb-3 flex items-center justify-between">
                 <p className="font-semibold text-gray-900">Embed code</p>
-                <button onClick={() => setShowEmbed(false)} className="text-gray-400 hover:text-gray-600">
+                <button 
+                  onClick={() => {
+                    setShowEmbed(false);
+                    if (onEmbedClosed) onEmbedClosed();
+                  }} 
+                  className="text-gray-400 hover:text-gray-600"
+                >
                   <X size={18} />
                 </button>
               </div>
               {widget.status === "published" ? (
-                <EmbedCodeBox widgetId={widget.id} />
+                <EmbedCodeBox widget={widget} />
               ) : (
                 <p className="text-sm text-gray-500">
                   Publish this widget first to get its embed code.

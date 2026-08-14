@@ -32,7 +32,7 @@ function HomePage() {
     items: [
       { title: "Countdown Timer", description: "Drive urgency with live countdowns." },
       { title: "Google Reviews", description: "Showcase social proof automatically." },
-      { title: "Contact Form", description: "Capture leads without a backend." },
+      { title: "Business Hours", description: "Display open hours and store status." },
       { title: "Popup", description: "Promote offers at the right moment." },
     ],
   };

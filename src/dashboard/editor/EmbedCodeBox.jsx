@@ -1,15 +1,20 @@
 import { useState } from "react";
 import { API_BASE_URL } from "../../api/axiosClient";
 
-function EmbedCodeBox({ widgetId }) {
+function EmbedCodeBox({ widget, widgetId: legacyWidgetId }) {
   const [copied, setCopied] = useState(false);
 
-  const snippet = `<div id="widgetcraft-${widgetId}"></div>
-<script
-  src="${API_BASE_URL}/embed/widget.js"
-  data-widget-id="${widgetId}"
-  data-api-base="${API_BASE_URL}">
-</script>`;
+  const id = widget?.id || legacyWidgetId;
+  const isBusinessHours = widget?.type === "business_hours";
+  
+  // Use frontend URL for business hours, backend API URL for others
+  const baseUrl = isBusinessHours 
+    ? (import.meta.env.VITE_WIDGET_EMBED_URL || window.location.origin)
+    : API_BASE_URL;
+
+  const snippet = isBusinessHours 
+    ? `<script\n  src="${baseUrl}/embed/widget.js"\n  data-widget-id="${id}">\n</script>`
+    : `<div id="widgetcraft-${id}"></div>\n<script\n  src="${baseUrl}/embed/widget.js"\n  data-widget-id="${id}"\n  data-api-base="${API_BASE_URL}">\n</script>`;
 
   function handleCopy() {
     navigator.clipboard.writeText(snippet);

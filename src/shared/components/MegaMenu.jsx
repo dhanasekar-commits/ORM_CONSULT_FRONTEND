@@ -28,7 +28,6 @@ const SECTIONS = [
   {
     title: "Business",
     items: [
-      { label: "Contact Form", ready: false },
       { label: "Business Hours", ready: false },
     ],
   },

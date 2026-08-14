@@ -1,7 +1,9 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { accountApi } from "../api/account.js";
 import { API_BASE_URL } from "../api/axiosClient.js";
+import { googleBusinessApi, GBP_RETURN_WIDGET_KEY } from "../api/googleBusiness.js";
 
 const ROLE_OPTIONS = [
   { value: "owner", label: "I own a business and manage its website." },
@@ -32,6 +34,50 @@ function initialsFor(user) {
 function AccountPage() {
   const { user, updateUser } = useAuth();
   const fileInputRef = useRef(null);
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Google redirects here (backend-hardcoded) after OAuth approval, as
+  // /dashboard/account?connected=google_business. Pick that up, run the
+  // initial Business Profile sync, then send the user back to whichever
+  // widget they started the connection from (if any).
+  const [googleSyncStatus, setGoogleSyncStatus] = useState(null); // null | "syncing" | "done" | "partial" | "error"
+  const [googleSyncError, setGoogleSyncError] = useState("");
+
+  useEffect(() => {
+    if (searchParams.get("connected") !== "google_business") return;
+
+    setGoogleSyncStatus("syncing");
+    googleBusinessApi
+      .sync()
+      .then((result) => {
+        // sync_all now returns inline error info instead of throwing
+        if (result.error_stage) {
+          // Partial success — accounts/locations may have synced but reviews failed
+          setGoogleSyncStatus("partial");
+          setGoogleSyncError(
+            `Stage: ${result.error_stage}. ${result.error_detail || "Unknown error"}`
+          );
+        } else {
+          setGoogleSyncStatus("done");
+        }
+        const returnWidgetId = sessionStorage.getItem(GBP_RETURN_WIDGET_KEY);
+        sessionStorage.removeItem(GBP_RETURN_WIDGET_KEY);
+        // Clear the query param either way so a page refresh doesn't re-sync.
+        setSearchParams({}, { replace: true });
+        if (returnWidgetId && !result.error_stage) {
+          navigate(`/dashboard/widgets/${returnWidgetId}/edit`, { replace: true });
+        }
+      })
+      .catch((err) => {
+        setGoogleSyncStatus("error");
+        setGoogleSyncError(
+          err.response?.data?.detail || err.message || "Could not reach the sync endpoint."
+        );
+        setSearchParams({}, { replace: true });
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   const [form, setForm] = useState({
     first_name: user?.first_name || user?.name?.split(" ")[0] || "",
@@ -104,6 +150,43 @@ function AccountPage() {
     <div className="max-w-3xl">
       <h1 className="mb-1 text-2xl font-semibold text-gray-900">Account</h1>
       <p className="mb-6 text-sm text-gray-500">{user?.email}</p>
+
+      {googleSyncStatus === "syncing" && (
+        <div className="mb-6 rounded-lg border border-primary-100 bg-primary-50 px-4 py-3 text-sm text-primary-700">
+          Google Business Profile connected — syncing your accounts and locations…
+        </div>
+      )}
+      {googleSyncStatus === "done" && (
+        <div className="mb-6 rounded-lg border border-green-100 bg-green-50 px-4 py-3 text-sm text-green-700">
+          Google Business Profile synced. Head back to your Google Reviews widget to pick a location.
+        </div>
+      )}
+      {googleSyncStatus === "partial" && (
+        <div className="mb-6 rounded-lg border border-amber-100 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+          <p className="font-medium">
+            Google connected, but the sync partially failed.
+          </p>
+          {googleSyncError && (
+            <p className="mt-1 text-xs text-amber-600 break-words">{googleSyncError}</p>
+          )}
+          <p className="mt-1 text-xs">
+            Open your Google Reviews widget and use "Sync Now" to try again.
+          </p>
+        </div>
+      )}
+      {googleSyncStatus === "error" && (
+        <div className="mb-6 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <p className="font-medium">
+            Google connected, but the initial sync failed.
+          </p>
+          {googleSyncError && (
+            <p className="mt-1 text-xs text-red-600 break-words">{googleSyncError}</p>
+          )}
+          <p className="mt-1 text-xs">
+            Open your Google Reviews widget and use "Sync Now" to try again.
+          </p>
+        </div>
+      )}
 
       <div className="space-y-8 rounded-xl border border-gray-100 bg-white p-6 sm:p-8">
         {/* Photo */}

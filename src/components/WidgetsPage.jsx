@@ -22,6 +22,7 @@ function WidgetsPage({ type = "google_reviews" }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [viewMode, setViewMode] = useState("list");
 
   const typeLabel = TYPE_LABELS[type] || type;
 
@@ -70,12 +71,32 @@ function WidgetsPage({ type = "google_reviews" }) {
           <h1 className="text-2xl font-semibold text-gray-900">{typeLabel} Widgets</h1>
           <p className="text-sm text-gray-500">{widgets.length} widget{widgets.length !== 1 ? "s" : ""}</p>
         </div>
-        <button
-          onClick={() => setShowCreateModal(true)}
-          className="gradient-btn flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm"
-        >
-          <Plus size={15} /> Create Widget
-        </button>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center rounded-lg border border-gray-200 bg-white p-1 shadow-xs">
+            <button
+              onClick={() => setViewMode("grid")}
+              className={`rounded p-1.5 transition-colors ${
+                viewMode === "grid" ? "bg-gray-100 text-gray-900" : "text-gray-400 hover:text-gray-600"
+              }`}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </button>
+            <button
+              onClick={() => setViewMode("list")}
+              className={`rounded p-1.5 transition-colors ${
+                viewMode === "list" ? "bg-gray-100 text-gray-900" : "text-gray-400 hover:text-gray-600"
+              }`}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </button>
+          </div>
+          <button
+            onClick={() => setShowCreateModal(true)}
+            className="gradient-btn flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold"
+          >
+            <Plus size={15} /> Create Widget
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -102,12 +123,13 @@ function WidgetsPage({ type = "google_reviews" }) {
           </button>
         </motion.div>
       ) : (
-        <div className="space-y-3">
+        <div className={viewMode === "grid" ? "grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" : "flex flex-col gap-3"}>
           <AnimatePresence>
             {widgets.map((w) => (
               <WidgetCard
                 key={w.id}
                 widget={w}
+                viewMode={viewMode}
                 onRename={handleRename}
                 onToggleVisibility={handleToggleVisibility}
                 onDelete={handleDelete}
